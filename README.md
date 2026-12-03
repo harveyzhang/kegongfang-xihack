@@ -14,8 +14,6 @@
 
 **在线新版的视频展示：**示范课程提供中文、英文、日文讲师视频，可切换课节与语言、查看对应讲稿字幕；首页也可直接播放三语讲师视频或打开完整产品演示。
 
-在线演示持续更新。本仓源码固定于 2026-10-09，后续视频实现不包含在此快照中；[版本说明](docs/SUBMISSION-SNAPSHOT.md)列明源码范围。视频和下方在线截图展示当前产品，参赛版截图另行标注。
-
 ## 核心功能
 
 | 功能 | 可以做什么 |
@@ -110,4 +108,4 @@ pnpm build:prod
 
 允许使用、修改、分发和商用。分发受覆盖作品时须遵守相应源码提供和同许可要求；修改后通过网络向用户提供服务时，须按第 13 条向这些用户提供获取对应源码的机会。具体条件以许可全文为准。
 
-Copyright (c) 2026 Kegongfang contributors。RuoYi-Vue-Plus、plus-ui 等上游部分保留原 MIT 许可与版权声明；本次发行不撤销已有有效授权。详见 [许可范围](docs/LICENSE-SCOPE.md)、[版权与发行说明](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.md)及 [backend/LICENSE](backend/LICENSE)、[frontend/LICENSE](frontend/LICENSE)。底座来源与固定版本见 [UPSTREAM](docs/UPSTREAM.md)。
+Copyright (c) 2026 Kegongfang contributors。RuoYi-Vue-Plus、plus-ui 等上游部分保留原 MIT 许可与版权声明；本次发行不撤销已有有效授权。详见 [许可范围](docs/LICENSE-SCOPE.md)、[版权与发行说明](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.md)及 [backend/LICENSE](backend/LICENSE)、[frontend/LICENSE](frontend/LICENSE)。底座来源见 [UPSTREAM](docs/UPSTREAM.md)。
