@@ -4,7 +4,7 @@
 
 课工坊面向教师、内容创作者和培训机构，把培训资料整理成可审核、可播放、可分发的多语言微课，串联课程制作、讲解、推广、存证与演示结算。
 
-[在线体验](https://kgf.wan7426.top/) · [观看产品视频](https://kgf.wan7426.top/showcase/kgf-product-demo-20261113-complete-v2-web720p.mp4) · [部署文档](deploy/prod/README.md) · [使用许可](LICENSE)
+[在线体验](https://kgf.wan7426.top/) · [观看产品视频](https://kgf.wan7426.top/showcase/kgf-product-demo-20261113-complete-v2-web720p.mp4) · [部署文档](deploy/prod/README.md) · [AGPL-3.0 许可](LICENSE)
 
 ## 产品演示
 
@@ -104,8 +104,10 @@ pnpm build:prod
 
 </details>
 
-## 使用许可
+## 开源许可
 
-课工坊原创部分采用 [赛事评审专用许可](LICENSE)，在发布者有权授权的范围内，允许获授权的 XiHack 2026 评审人员查看、构建、测试及必要留档。其他用途的二次开发、再分发、商业部署和 SaaS/API 服务须另获书面许可。**这是受限使用许可，不是 OSI 意义上的开源许可。**
+课工坊软件及原创文档按 [GNU Affero General Public License v3.0 only（AGPL-3.0-only）](LICENSE) 发布。
 
-RuoYi-Vue-Plus、plus-ui 等第三方部分继续遵循原有许可；本次声明不撤销既有有效授权。详见 [许可范围](docs/LICENSE-SCOPE.md)、[第三方声明](THIRD_PARTY_NOTICES.md)及 [backend/LICENSE](backend/LICENSE)、[frontend/LICENSE](frontend/LICENSE)。底座来源与固定版本见 [UPSTREAM](docs/UPSTREAM.md)。
+允许使用、修改、分发和商用。分发受覆盖作品时须遵守相应源码提供和同许可要求；修改后通过网络向用户提供服务时，须按第 13 条向这些用户提供获取对应源码的机会。具体条件以许可全文为准。
+
+Copyright (c) 2026 Kegongfang contributors。RuoYi-Vue-Plus、plus-ui 等上游部分保留原 MIT 许可与版权声明；本次发行不撤销已有有效授权。详见 [许可范围](docs/LICENSE-SCOPE.md)、[版权与发行说明](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.md)及 [backend/LICENSE](backend/LICENSE)、[frontend/LICENSE](frontend/LICENSE)。底座来源与固定版本见 [UPSTREAM](docs/UPSTREAM.md)。

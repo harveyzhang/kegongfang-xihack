@@ -4,7 +4,7 @@
   "version": "5.6.2-2.6.2",
   "description": "RuoYi-Vue-Plus多租户管理系统",
   "author": "LionLi",
-  "license": "SEE LICENSE IN LICENSE.kegongfang",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {

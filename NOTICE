@@ -1,0 +1,17 @@
+Kegongfang / 课工坊
+Copyright (c) 2026 Kegongfang contributors.
+
+The Kegongfang software and its original documentation are licensed under
+GNU Affero General Public License, version 3 only (AGPL-3.0-only).
+You may redistribute and/or modify the covered work under version 3 of
+that license, without the option to select a later version.
+
+This software is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE
+for the complete terms.
+
+Upstream copyright and applicable third-party licenses remain in force.
+See THIRD_PARTY_NOTICES.md, docs/LICENSE-SCOPE.md, backend/LICENSE and
+frontend/LICENSE. This notice is not an additional restriction on AGPL rights.
+
+Source: https://github.com/harveyzhang/kegongfang-xihack

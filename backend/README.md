@@ -13,3 +13,5 @@ mvn -pl ruoyi-admin -am package -Pdev -DskipTests=false
 业务模块为ruoyi-kgf-ai和ruoyi-kgf-biz，system/common保留实际认证、权限和租户依赖。数据库只支持本产品已维护的MySQL迁移；不包含上游工作流、调度和代码生成器。
 
 运行秘密通过环境注入，不将真实配置写回资源文件。上游来源见[UPSTREAM](../docs/UPSTREAM.md)，[MIT许可证](LICENSE)保留。
+
+本次课工坊软件及原创文档按 [AGPL-3.0-only](../LICENSE) 发行；上面的 MIT 文件保留底座授权，范围见 [许可说明](../docs/LICENSE-SCOPE.md)。

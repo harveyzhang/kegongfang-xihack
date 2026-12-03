@@ -1,8 +1,8 @@
-# Kegongfang evaluation snapshot
+# Kegongfang source snapshot
 
-- This repository is a fixed pre-integration evaluation snapshot. Read README.md, LICENSE, docs/LICENSE-SCOPE.md and docs/SUBMISSION-SNAPSHOT.md before changes.
-- Do not import newer integration branches, partner modules, runtime files, credentials or production data into this snapshot without explicit approval.
-- Preserve upstream copyright, both original MIT license files and applicable third-party notices. Evaluation-only terms cover only original contributions within the publisher's actual authority; they do not revoke prior grants.
-- Keep this repository private unless the owner explicitly approves a visibility change. Do not add collaborators, deploy or invoke paid providers as part of a source update.
-- Keep source baseline identity and delivery deltas reviewable. Run release boundaries, configuration boundaries and appropriate checks before a local commit; push only within the owner's authorization.
-- Baseline verification uses `python3 scripts/release_boundary.py --history`, `bash backend/script/security/config-boundary.sh` and the existing test workflow. No code or deployment change is implied by a documentation/licensing update.
+- This repository is a fixed historical source snapshot. Read README.md, LICENSE, docs/LICENSE-SCOPE.md and docs/SUBMISSION-SNAPSHOT.md before changes.
+- The software and original documentation are distributed under AGPL-3.0-only. Preserve the standard license text, applicable source obligations, upstream copyright and third-party licenses; do not add evaluation-only or noncommercial restrictions.
+- Preserve the fixed business source baseline. Do not import newer modules, runtime files, credentials or production data without explicit approval.
+- Publishing this snapshot does not publish or relicense any separate development repository, deployment or external media.
+- Keep source baseline identity and delivery changes reviewable. Run current-tree and history release boundaries, configuration boundaries and appropriate checks before a local commit; push only within the owner's authorization.
+- A documentation or licensing change does not authorize deployment, paid provider calls, collaborator access changes or further repository visibility changes.

@@ -16,3 +16,5 @@ pnpm build:prod
 保留实际使用的KGF布局、平台管理及权限路由。旧示例/工作流/上游布局已移除，兼容过滤只处理明确退休的组件。
 
 来源见[UPSTREAM](../docs/UPSTREAM.md)，[MIT许可证](LICENSE)保留。
+
+本次课工坊软件及原创文档按 [AGPL-3.0-only](../LICENSE) 发行；上面的 MIT 文件保留底座授权，范围见 [许可说明](../docs/LICENSE-SCOPE.md)。
