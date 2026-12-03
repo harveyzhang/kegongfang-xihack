@@ -1,0 +1,103 @@
+--- # 临时文件存储位置 避免临时文件被系统清理报错
+spring.servlet.multipart.location: ${KGF_TEMP_DIR:${java.io.tmpdir}/kegongfang}
+
+--- # 数据源配置
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    # 动态数据源文档 https://www.kancloud.cn/tracy5546/dynamic-datasource/content
+    dynamic:
+      # 性能分析插件(有性能损耗 不建议生产环境使用)
+      p6spy: false
+      # 设置默认的数据源或者数据源组,默认值即为 master
+      primary: master
+      # 严格模式 匹配不到数据源则报错
+      strict: true
+      datasource:
+        # 主库数据源
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          # jdbc 所有参数配置参考 https://lionli.blog.csdn.net/article/details/122018562
+          # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能(对数据库有性能损耗 使用批量操作应考虑性能问题)
+          url: ${KGF_DB_URL}
+          username: ${KGF_DB_USER}
+          password: ${KGF_DB_PASSWORD}
+      hikari:
+        # 最大连接池数量
+        maxPoolSize: 20
+        # 最小空闲线程数量
+        minIdle: 10
+        # 配置获取连接等待超时的时间
+        connectionTimeout: 30000
+        # 校验超时时间
+        validationTimeout: 5000
+        # 空闲连接存活最大时间，默认10分钟
+        idleTimeout: 600000
+        # 此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认30分钟
+        maxLifetime: 1800000
+        # 多久检查一次连接的活性
+        keepaliveTime: 30000
+
+--- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
+spring.data:
+  redis:
+    # 地址
+    host: ${KGF_REDIS_HOST}
+    # 端口，默认为6379
+    port: ${KGF_REDIS_PORT:6379}
+    # 数据库索引
+    database: 0
+    # redis 密码必须配置
+    password: ${KGF_REDIS_PASSWORD}
+    # 连接超时时间
+    timeout: 10s
+    # 是否开启ssl
+    ssl.enabled: false
+
+# redisson 配置
+redisson:
+  # redis key前缀
+  keyPrefix:
+  # 线程池数量
+  threads: 16
+  # Netty线程池数量
+  nettyThreads: 32
+  # 单节点配置
+  singleServerConfig:
+    # 客户端名称 不能用中文
+    clientName: RuoYi-Vue-Plus
+    # 最小空闲连接数
+    connectionMinimumIdleSize: 32
+    # 连接池大小
+    connectionPoolSize: 64
+    # 连接空闲超时，单位：毫秒
+    idleConnectionTimeout: 10000
+    # 命令等待超时，单位：毫秒
+    timeout: 3000
+    # 发布和订阅连接池大小
+    subscriptionConnectionPoolSize: 50
+
+--- # 可选邮件能力：未配置默认关闭，不携带供应商示例账户。
+mail:
+  enabled: ${KGF_MAIL_ENABLED:false}
+  host: ${KGF_MAIL_HOST:}
+  port: ${KGF_MAIL_PORT:465}
+  auth: true
+  from: ${KGF_MAIL_FROM:}
+  user: ${KGF_MAIL_USER:}
+  pass: ${KGF_MAIL_PASSWORD:}
+  starttlsEnable: true
+  sslEnable: true
+  timeout: 10000
+  connectionTimeout: 10000
+
+--- # 短信和第三方登录按实际业务接入；不注册无凭据的演示供应商。
+sms:
+  config-type: yaml
+  restricted: true
+  minute-max: 1
+  account-max: 30
+  blends: {}
+justauth:
+  type: {}

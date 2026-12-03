@@ -1,0 +1,71 @@
+name: verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KGF_LIVE_SMOKE: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: "10.15.0"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Release boundaries
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/release_boundary.py --history
+          bash backend/script/security/config-boundary.sh
+          git diff --check
+      - name: Install media test dependencies
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
+      - name: Backend tests and package
+        working-directory: backend
+        run: mvn -B -pl ruoyi-admin -am package -Pdev -DskipTests=false
+      - name: Frontend tests, types and build
+        working-directory: frontend
+        env:
+          VITE_APP_CLIENT_ID: ci-build-only
+          VITE_APP_ENV: production
+          VITE_APP_BASE_API: /prod-api
+          VITE_APP_CONTEXT_PATH: /
+          VITE_APP_PORT: "5180"
+          VITE_APP_ENCRYPT: "false"
+          VITE_APP_SSE: "true"
+          VITE_APP_WEBSOCKET: "false"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run
+          pnpm build:prod
+          pnpm exec vue-tsc --noEmit
+      - name: Deployment contracts
+        run: |
+          python3 deploy/prod/test_deployment.py
+          python3 deploy/prod/test_operations.py

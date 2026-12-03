@@ -1,0 +1,43 @@
+# Dependencies and generated output
+**/node_modules/
+**/.pnpm-store/
+**/target/
+**/dist/
+**/coverage/
+**/logs/
+*.log
+*.log.*
+*.pid
+*.hprof
+*.sql.gz
+*.dump
+*.jfr
+
+# Runtime credentials: keep only empty, reviewable templates
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+**/application-local.yml
+**/application-local.yaml
+
+# Host/editor/agent state
+.DS_Store
+.idea/
+.vscode/
+.superpowers/
+.worktrees/
+.claude/
+.codex/
+.agents/
+graphify-out/
+.gstack/
+.task/
+__pycache__/
+*.pyc
+*.swp

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="renderer" content="webkit" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="课工坊：AI 课程标准化生产与分发平台。帮助教师达人、创作者与培训机构，把专业资料一站做成合规、可落地、可商业化的标准化 AI 课程。" />
+    <meta name="theme-color" content="#0B1020" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>%VITE_APP_TITLE%</title>
+    <!--[if lt IE 11
+      ]><script>
+        window.location.href = '/html/ie.html';
+      </script><!
+    [endif]-->
+    <style>
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0px;
+        padding: 0px;
+      }
+
+      html {
+        background: #0b1020;
+        color-scheme: dark;
+      }
+
+      .chromeframe {
+        margin: 0.2em 0;
+        background: #ccc;
+        color: #000;
+        padding: 0.2em 0;
+      }
+
+      #loader-wrapper {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background:
+          radial-gradient(900px 480px at 15% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
+          radial-gradient(800px 480px at 100% 0%, rgba(139, 92, 246, 0.14), transparent 60%),
+          #0b1020;
+        font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Inter', system-ui, sans-serif;
+      }
+
+      #loader {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(34, 211, 238, 0), #22d3ee 40%, #8b5cf6 75%, rgba(139, 92, 246, 0));
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        animation: kgf-spin 1.1s linear infinite;
+      }
+
+      #loader-wrapper .load_title {
+        color: #b4bcd0;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+      }
+
+      #loader-wrapper .load_title b {
+        color: #e6eaf5;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        margin-right: 0.6em;
+      }
+
+      @keyframes kgf-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #loader {
+          animation-duration: 3s;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="app">
+      <div id="loader-wrapper">
+        <div id="loader"></div>
+        <div class="load_title"><b>课工坊</b>正在加载</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

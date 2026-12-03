@@ -1,0 +1,303 @@
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8090，可由 KGF_SERVER_PORT 覆盖
+  port: ${KGF_SERVER_PORT:8090}
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  # undertow 配置
+  undertow:
+    # HTTP post内容的最大大小。当值为-1时，默认值为大小是无限的
+    max-http-post-size: 1GB
+    # 以下的配置会影响buffer,这些buffer会用于服务器连接的IO操作,有点类似netty的池化内存管理
+    # 每块buffer的空间大小,越小的空间被利用越充分
+    buffer-size: 512
+    # 是否分配的直接内存
+    direct-buffers: true
+    threads:
+      # 设置IO线程数, 它主要执行非阻塞的任务,它们会负责多个连接, 默认设置每个CPU核心一个线程
+      io: 8
+      # 阻塞任务线程池, 当执行类似servlet请求阻塞操作, undertow会从这个线程池中取得线程,它的值设置取决于系统的负载
+      worker: 256
+
+captcha:
+  # 是否启用验证码校验
+  enable: ${KGF_CAPTCHA_ENABLE:true}
+  # 验证码类型 math 数组计算 char 字符验证
+  type: math
+  # 数字验证码位数
+  numberLength: 1
+  # 字符验证码长度
+  charLength: 4
+
+# 日志配置
+logging:
+  level:
+    org.dromara: @logging.level@
+    org.springframework: warn
+    org.mybatis.spring.mapper: error
+    org.apache.fury: warn
+  config: classpath:logback-plus.xml
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# Spring配置
+spring:
+  application:
+    name: RuoYi-Vue-Plus
+  threads:
+    # 开启虚拟线程 仅jdk21可用
+    virtual:
+      enabled: false
+  task:
+    execution:
+      # 从 springboot 3.5 开始 spring自带线程池
+      # 不再需要 AsyncConfig与ThreadPoolConfig 可直接注入线程池使用
+      thread-name-prefix: async-
+      # 由spring自己初始化线程池
+      mode: force
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    active: @profiles.active@
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: ${KGF_UPLOAD_MAX_FILE_SIZE:100MB}
+      # 设置总上传的文件大小
+      max-request-size: ${KGF_UPLOAD_MAX_REQUEST_SIZE:110MB}
+  mvc:
+    # 设置静态资源路径 防止所有请求都去查静态资源
+    static-path-pattern: /static/**
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+  jackson:
+    # 日期格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      # 格式化输出
+      indent_output: false
+      # 忽略无法转换的对象
+      fail_on_empty_beans: false
+    deserialization:
+      # 允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+
+# Sa-Token配置
+sa-token:
+  # token名称 (同时也是cookie名称)
+  token-name: Authorization
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  is-share: false
+  # jwt秘钥：读环境变量 KGF_JWT_SECRET，无默认值。缺失、含未解析占位符、使用仓库公开值或不足 32 个字符时，启动校验（KgfSecretGuard）会拒绝启动
+  jwt-secret-key: ${KGF_JWT_SECRET}
+
+# security配置
+security:
+  # 排除路径
+  excludes:
+    - /*.html
+    - /**/*.html
+    - /**/*.css
+    - /**/*.js
+    - /favicon.ico
+    - /error
+    - /*/api-docs
+    - /*/api-docs/**
+    - /warm-flow-ui/config
+    - /kgf/public/**
+
+# 多租户配置
+tenant:
+  # 是否开启
+  enable: true
+  # 排除表
+  excludes:
+    - sys_menu
+    - sys_tenant
+    - sys_tenant_package
+    - sys_role_dept
+    - sys_role_menu
+    - sys_user_post
+    - sys_user_role
+    - sys_client
+    - sys_oss_config
+    - flow_spel
+    - kgf_prompt_template
+    - kgf_ledger_entry
+
+# MyBatisPlus配置
+# https://baomidou.com/config/
+mybatis-plus:
+  # 自定义配置 是否全局开启逻辑删除 关闭后 所有逻辑删除功能将失效
+  enableLogicDelete: true
+  # 多包名使用 例如 org.dromara.**.mapper,org.xxx.**.mapper
+  mapperPackage: org.dromara.**.mapper
+  # 对应的 XML 文件位置
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: org.dromara.**.domain
+  global-config:
+    dbConfig:
+      # 主键类型
+      # AUTO 自增 NONE 空 INPUT 用户输入 ASSIGN_ID 雪花 ASSIGN_UUID 唯一 UUID
+      # 如需改为自增 需要将数据库表全部设置为自增
+      idType: ASSIGN_ID
+
+# 数据加密
+mybatis-encryptor:
+  # 是否开启加密
+  enable: false
+  # 默认加密算法
+  algorithm: BASE64
+  # 编码方式 BASE64/HEX。默认BASE64
+  encode: BASE64
+  # 安全秘钥 对称算法的秘钥 如：AES，SM4
+  password:
+  # 公私钥 非对称算法的公私钥 如：SM2，RSA
+  publicKey:
+  privateKey:
+
+# api接口加密
+api-decrypt:
+  # 仅在运行环境显式提供密钥时开启；关闭时依赖部署层 HTTPS，不使用上游演示密钥
+  enabled: ${KGF_API_DECRYPT_ENABLED:false}
+  # AES 加密头标识
+  headerFlag: encrypt-key
+  # 通过运行环境注入 RSA 公钥；示例配置不保存密钥材料
+  publicKey: ${KGF_API_RSA_PUBLIC_KEY:}
+  # 通过运行环境注入 RSA 私钥；示例配置不保存密钥材料
+  privateKey: ${KGF_API_RSA_PRIVATE_KEY:}
+
+springdoc:
+  api-docs:
+    # 是否开启接口文档
+    enabled: true
+  info:
+    # 标题
+    title: '课工坊接口文档'
+    # 描述
+    description: '描述：用于管理集团旗下公司的人员信息,具体包括XXX,XXX模块...'
+    # 版本
+    version: '版本号: ${project.version}'
+    # 作者信息
+    contact:
+      name: 课工坊
+  group-configs:
+    - group: 课工坊业务
+      packages-to-scan: org.dromara.kgf
+    - group: 登录与通用接口
+      packages-to-scan: org.dromara.web
+    - group: 系统管理
+      packages-to-scan: org.dromara.system
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接
+  excludeUrls:
+    - /system/notice
+
+--- # 分布式锁 lock4j 全局配置
+lock4j:
+  # 获取分布式锁超时时间，默认为 3000 毫秒
+  acquire-timeout: 3000
+  # 分布式锁的超时时间，默认为 30 秒
+  expire: 30000
+
+--- # Actuator 监控端点的配置项
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: NEVER
+    logfile:
+      external-file: ./logs/sys-console.log
+
+--- # 默认/推荐使用sse推送
+sse:
+  enabled: true
+  path: /resource/sse
+
+--- # websocket
+websocket:
+  # 如果关闭 需要和前端开关一起关闭
+  enabled: false
+  # 路径
+  path: /resource/websocket
+  # 设置访问源地址
+  allowedOrigins: '*'
+
+--- # 课工坊 AI：MiniMax（MINIMAX_API_KEY 为 Token Plan 订阅 Key；套餐外能力可单独覆盖；未配置时调用直接报 NO_API_KEY）
+kgf:
+  # 只有迁移完成后才开启；关闭时现有平台课程不会访问真人资产表。
+  media-assets:
+    enabled: ${KGF_MEDIA_ASSETS_ENABLED:false}
+    oss-config-key: ${KGF_MEDIA_ASSETS_OSS_CONFIG_KEY:}
+  # SQL007 迁移及本人外传授权流程就绪后再启用；不会自动调用复刻供应商。
+  voice-clone:
+    enabled: ${KGF_VOICE_CLONE_ENABLED:false}
+    max-daily-creations: ${KGF_VOICE_CLONE_MAX_DAILY_CREATIONS:3}
+    max-concurrent: ${KGF_VOICE_CLONE_MAX_CONCURRENT:1}
+  media-inspection:
+    ffprobe-path: ${KGF_FFPROBE_PATH:ffprobe}
+    ffmpeg-path: ${KGF_FFMPEG_PATH:ffmpeg}
+    timeout-seconds: 30
+  qa:
+    enabled: ${KGF_QA_ENABLED:false}
+    session-budget-yuan: 0.50
+    max-sessions: 200
+    max-concurrent: 3
+  promotion:
+    enabled: ${KGF_PROMOTION_ENABLED:false}
+  ai:
+    providers:
+      image: ${KGF_IMAGE_PROVIDER:minimax}
+      video: ${KGF_VIDEO_PROVIDER:minimax}
+    openai-next:
+      base-url: https://api.openai-next.com
+      api-key: ${OPENAI_NEXT_API_KEY:}
+      image-model: gpt-image-2
+      video-model: doubao-seedance-2-5-260628
+    minimax:
+      base-url: https://api.minimaxi.com
+      api-key: ${MINIMAX_API_KEY:}
+      # 课程生成一次出 3 节课的完整 JSON，耗时可达一两分钟，默认 180 秒偏紧
+      request-timeout-seconds: 240
+      api-keys:
+        # 覆盖全部语音路径：复刻、目录以及系统/个人 TTS；为空时沿用默认 Key。
+        speech: ${MINIMAX_SPEECH_API_KEY:}
+        video: ${MINIMAX_VIDEO_API_KEY:}
+        music: ${MINIMAX_MUSIC_API_KEY:}
+        asr: ${MINIMAX_ASR_API_KEY:}
+      chat-model: ${KGF_CHAT_MODEL:MiniMax-M3}
+      speech-model: speech-2.8-turbo
+      asr-model: asr-1.0
+      image-model: image-01
+      video-model: MiniMax-Hailuo-2.3
+      video-resolution: 768P
+      music-model: music-3.0
+  # 存证签名密钥（Ed25519，Base64 DER）：只经环境变量注入；缺失或不成对时 KgfSecretGuard 拒绝启动
+  ledger:
+    private-key: ${KGF_LEDGER_PRIVATE_KEY:}
+    public-key: ${KGF_LEDGER_PUBLIC_KEY:}
+  # 订单与分发（演示规则）：授权价 = 课程价 × 倍数；点击事件的 IP / UA 只存加盐哈希（盐可由 KGF_TRACK_SALT 覆盖）
+  order:
+    org-license-multiplier: 10
+    commercial-license-multiplier: 30
+    track-salt: ${KGF_TRACK_SALT:kgf-demo-track-salt}

@@ -1,0 +1,85 @@
+name: kegongfang-dev
+services:
+  mysql:
+    image: mysql:8.0.42
+    environment:
+      MYSQL_ROOT_PASSWORD: ${KGF_DB_PASSWORD}
+      MYSQL_DATABASE: kegongfang
+      TZ: Asia/Shanghai
+      # 镜像默认 C 区域，entrypoint 的 mysql 客户端会按 latin1 解码初始化 SQL，中文会超长报错（sys_user.nick_name）
+      LANG: C.UTF-8
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --lower_case_table_names=1
+      --default-time-zone=+08:00
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../backend/script/sql/ry_vue_5.X.sql:/docker-entrypoint-initdb.d/01_ry_vue.sql:ro
+      - ../backend/script/sql/kgf/kgf_001_ai.sql:/docker-entrypoint-initdb.d/10_kgf_001_ai.sql:ro
+      - ../backend/script/sql/kgf/kgf_002_brand_menu.sql:/docker-entrypoint-initdb.d/11_kgf_002_brand_menu.sql:ro
+      - ../backend/script/sql/kgf/kgf_003_brand_data.sql:/docker-entrypoint-initdb.d/12_kgf_003_brand_data.sql:ro
+      - ../backend/script/sql/kgf/kgf_004_course.sql:/docker-entrypoint-initdb.d/13_kgf_004_course.sql:ro
+      - ../backend/script/sql/kgf/kgf_005_distribution.sql:/docker-entrypoint-initdb.d/14_kgf_005_distribution.sql:ro
+      - ../backend/script/sql/kgf/kgf_006_media_asset.sql:/docker-entrypoint-initdb.d/15_kgf_006_media_asset.sql:ro
+      - ../backend/script/sql/kgf/kgf_007_voice_profile.sql:/docker-entrypoint-initdb.d/16_kgf_007_voice_profile.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      retries: 30
+  redis:
+    image: redis:7.2.8
+    command: ["redis-server", "--requirepass", "${KGF_REDIS_PASSWORD}"]
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - redis-data:/data
+  minio:
+    image: pgsty/minio:RELEASE.2026-02-14T12-00-00Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${KGF_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${KGF_MINIO_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+  # Vite 开发服务器。后端当前仍在宿主机 8090 运行，Docker Desktop
+  # 通过 host.docker.internal 访问宿主机，避免改变后端现有端口映射。
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    environment:
+      NODE_ENV: development
+      BROWSER: none
+      VITE_APP_HOST: 0.0.0.0
+      VITE_APP_PORT: "5180"
+      VITE_APP_PROXY_TARGET: http://host.docker.internal:8090
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:5180:5180"
+    volumes:
+      - ../frontend:/app:delegated
+      - frontend-node-modules:/app/node_modules
+    command: ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5180"]
+    init: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://127.0.0.1:5180/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+volumes:
+  mysql-data:
+  redis-data:
+  minio-data:
+  frontend-node-modules:

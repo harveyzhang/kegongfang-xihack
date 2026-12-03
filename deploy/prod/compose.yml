@@ -1,0 +1,229 @@
+name: kegongfang-linux
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-service: &service
+  restart: unless-stopped
+  logging: *logging
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  mysql:
+    <<: *service
+    image: ${KGF_MYSQL_IMAGE:-mysql:8.0.42}
+    environment:
+      MYSQL_DATABASE: kegongfang
+      MYSQL_USER: kgf
+      MYSQL_PASSWORD_FILE: /run/secrets/KGF_DB_PASSWORD
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_ROOT_PASSWORD
+      TZ: ${KGF_TIME_ZONE:-UTC}
+      LANG: C.UTF-8
+    command: ["--default-time-zone=SYSTEM", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_general_ci", "--innodb-buffer-pool-size=256M", "--max-connections=30", "--performance-schema=OFF"]
+    secrets: [KGF_DB_PASSWORD, MYSQL_ROOT_PASSWORD]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    networks: [data]
+    mem_limit: 640m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/KGF_DB_PASSWORD) mysql -h127.0.0.1 -ukgf -Dkegongfang -Nse 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+
+  redis:
+    <<: *service
+    image: ${KGF_REDIS_IMAGE:-redis:7.2.8-alpine}
+    user: redis
+    entrypoint: ["/bin/sh", "/opt/kgf/redis-start.sh"]
+    secrets: [KGF_REDIS_PASSWORD]
+    volumes:
+      - redis-data:/data
+      - ./bin/redis-start.sh:/opt/kgf/redis-start.sh:ro
+    read_only: true
+    tmpfs: ["/tmp:size=4m,mode=1777"]
+    cap_drop: [ALL]
+    networks: [data]
+    mem_limit: 128m
+    pids_limit: 32
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/KGF_REDIS_PASSWORD) redis-cli ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  minio:
+    <<: *service
+    image: ${KGF_MINIO_IMAGE:-pgsty/minio:RELEASE.2026-02-14T12-00-00Z}
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/MINIO_ROOT_USER
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/MINIO_ROOT_PASSWORD
+      MINIO_BROWSER: "off"
+    secrets: [MINIO_ROOT_USER, MINIO_ROOT_PASSWORD]
+    volumes:
+      - minio-data:/data
+      - ./bin/minio-health.sh:/opt/kgf/minio-health.sh:ro
+    networks: [data]
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/opt/kgf/minio-health.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+
+  backend:
+    <<: *service
+    # Allow web draining and the existing bounded executor shutdown to finish.
+    stop_grace_period: 5m
+    image: ${KGF_BACKEND_IMAGE:-kegongfang-backend:linux-local}
+    build:
+      context: ../..
+      dockerfile: backend/ruoyi-admin/Dockerfile
+      args:
+        JAVA_RUNTIME_IMAGE: ${KGF_JAVA_RUNTIME_IMAGE:-eclipse-temurin:21-jre-jammy}
+    environment:
+      SPRING_PROFILES_ACTIVE: linux
+      # One setting controls DATETIME interpretation across MySQL, JDBC and Java.
+      KGF_TIME_ZONE: ${KGF_TIME_ZONE:-UTC}
+      TZ: ${KGF_TIME_ZONE:-UTC}
+      KGF_SERVER_PORT: "8090"
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=${KGF_TIME_ZONE:-UTC} -Xms256m -Xmx768m -XX:MaxMetaspaceSize=256m -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=128m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/ruoyi/server/temp -Dkgf.document.parallelism=1 -Dkgf.document.launcher=/usr/local/bin/kgf-heavy"
+      KGF_FFMPEG_PATH: /usr/local/bin/kgf-ffmpeg
+      KGF_FFPROBE_PATH: /usr/local/bin/kgf-ffprobe
+      KGF_MEDIA_ASSETS_ENABLED: ${KGF_MEDIA_ASSETS_ENABLED:-false}
+      KGF_VOICE_CLONE_ENABLED: ${KGF_VOICE_CLONE_ENABLED:-false}
+      KGF_QA_ENABLED: ${KGF_QA_ENABLED:-false}
+      KGF_PROMOTION_ENABLED: ${KGF_PROMOTION_ENABLED:-false}
+      KGF_MEDIA_ASSETS_OSS_CONFIG_KEY: kgf-private
+    secrets:
+      - KGF_DB_PASSWORD
+      - KGF_REDIS_PASSWORD
+      - KGF_JWT_SECRET
+      - KGF_LEDGER_PRIVATE_KEY
+      - KGF_LEDGER_PUBLIC_KEY
+      - KGF_TRACK_SALT
+      - KGF_HEALTH_PASSWORD
+    volumes:
+      - backend-temp:/ruoyi/server/temp
+      - backend-logs:/ruoyi/server/logs
+      # Optional provider files (one Spring property per filename), empty until explicitly configured.
+      - type: bind
+        source: ${KGF_PROVIDER_CONFIG_DIR:-./provider-config.not-configured}
+        target: /run/kgf-provider
+        read_only: true
+        bind: {create_host_path: false}
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    networks: [app, data]
+    mem_limit: 1792m
+    pids_limit: 160
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/kgf-health"]
+      interval: 20s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+
+  nginx:
+    <<: *service
+    stop_grace_period: 20s
+    image: ${KGF_FRONTEND_IMAGE:-kegongfang-frontend:linux-local}
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NGINX_IMAGE: ${KGF_NGINX_BASE_IMAGE:-nginx:1.30.5-alpine}
+        VITE_APP_CLIENT_ID: ${KGF_PUBLIC_CLIENT_ID:?Set the public frontend client identifier}
+        VITE_APP_ENCRYPT: "false"
+    environment:
+      KGF_MEDIA_HOST: ${KGF_MEDIA_HOST:?Set a dedicated HTTPS media hostname}
+    entrypoint: ["/bin/sh", "/opt/kgf/nginx-start.sh"]
+    ports: ["127.0.0.1:8081:8080"]
+    volumes:
+      - ./nginx.conf:/opt/kgf/nginx.conf:ro
+      - ./media.conf.template:/opt/kgf/media.conf.template:ro
+      - ./bin/nginx-start.sh:/opt/kgf/nginx-start.sh:ro
+    read_only: true
+    tmpfs:
+      - /etc/nginx/conf.d:size=1m,mode=1777
+      - /var/cache/nginx:size=32m,mode=1777
+      - /var/run:size=1m,mode=1777
+      - /tmp:size=4m,mode=1777
+    cap_drop: [ALL]
+    networks: [app, data]
+    mem_limit: 128m
+    pids_limit: 32
+    depends_on:
+      backend: {condition: service_healthy, restart: true}
+      minio: {condition: service_healthy, restart: true}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 20s
+      timeout: 3s
+      retries: 6
+
+  cloudflared:
+    <<: *service
+    profiles: [tunnel]
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.10.0}
+    command: ["tunnel", "--no-autoupdate", "--loglevel", "warn", "run", "--token-file", "/run/secrets/cloudflared_token"]
+    secrets: [cloudflared_token]
+    networks: [app]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 128m
+    pids_limit: 64
+    depends_on:
+      nginx: {condition: service_healthy}
+      publish-gate: {condition: service_completed_successfully}
+
+  publish-gate:
+    profiles: [tunnel]
+    image: ${KGF_MYSQL_IMAGE:-mysql:8.0.42}
+    entrypoint: ["/bin/sh", "/opt/kgf/public-gate.sh"]
+    restart: "no"
+    logging: *logging
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      KGF_MEDIA_HOST: ${KGF_MEDIA_HOST:?Set a dedicated HTTPS media hostname}
+      KGF_PUBLIC_CLIENT_ID: ${KGF_PUBLIC_CLIENT_ID:?Set the public frontend client identifier}
+    secrets: [KGF_DB_PASSWORD]
+    volumes: ["./bin/public-gate.sh:/opt/kgf/public-gate.sh:ro"]
+    networks: [data]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 64m
+    pids_limit: 16
+    depends_on:
+      backend: {condition: service_healthy}
+
+networks:
+  app: {}
+  data: {internal: true}
+volumes:
+  mysql-data: {}
+  redis-data: {}
+  minio-data: {}
+  backend-temp: {}
+  backend-logs: {}
+secrets:
+  MYSQL_ROOT_PASSWORD: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/MYSQL_ROOT_PASSWORD"}
+  KGF_DB_PASSWORD: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_DB_PASSWORD"}
+  KGF_REDIS_PASSWORD: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_REDIS_PASSWORD"}
+  MINIO_ROOT_USER: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/MINIO_ROOT_USER"}
+  MINIO_ROOT_PASSWORD: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/MINIO_ROOT_PASSWORD"}
+  KGF_JWT_SECRET: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_JWT_SECRET"}
+  KGF_LEDGER_PRIVATE_KEY: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_LEDGER_PRIVATE_KEY"}
+  KGF_LEDGER_PUBLIC_KEY: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_LEDGER_PUBLIC_KEY"}
+  KGF_TRACK_SALT: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_TRACK_SALT"}
+  KGF_HEALTH_PASSWORD: {file: "${KGF_SECRETS_DIR:-./secrets.not-configured}/KGF_HEALTH_PASSWORD"}
+  cloudflared_token: {file: "${CLOUDFLARED_TOKEN_FILE:-./tunnel-token.not-configured}"}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" role="img" aria-label="课工坊">
+  <defs>
+    <linearGradient id="kgf-logo-grad" x1="6" y1="4" x2="34" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE" />
+      <stop offset="1" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <path d="M20 3.2 34.55 11.6v16.8L20 36.8 5.45 28.4V11.6Z" fill="url(#kgf-logo-grad)" stroke="url(#kgf-logo-grad)" stroke-width="2.4" stroke-linejoin="round" />
+  <path d="M6.7 12.2 20 4.6l13.3 7.6" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="12" y="11.4" width="16" height="3.2" rx="1.6" fill="#0B1020" />
+  <path d="M17.6 16.6 23.6 20l-6 3.4Z" fill="#0B1020" stroke="#0B1020" stroke-width="1.6" stroke-linejoin="round" />
+  <rect x="10.4" y="25.4" width="19.2" height="3.2" rx="1.6" fill="#0B1020" />
+</svg>

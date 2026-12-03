@@ -1,0 +1,26 @@
+# A separate HTTPS hostname is required. No application HTML or management UI here.
+server {
+    listen 8080;
+    server_name ${KGF_MEDIA_HOST};
+    server_tokens off;
+    access_log off; # Presigned URLs contain temporary credentials in their query string.
+    error_log /dev/stderr crit;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    location / {
+        limit_except GET { deny all; } # GET implies HEAD in Nginx.
+        # Excludes bucket listing and MinIO administration; only object-shaped paths.
+        if ($uri !~ "^/(kgf-public|kgf-private)/[^/].+") { return 404; }
+        if ($args !~ "(^|&)X-Amz-Signature=[0-9a-f]+(&|$)") { return 403; }
+        proxy_pass http://minio:9000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Range $http_range;
+        proxy_set_header If-Range $http_if_range;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_hide_header Cache-Control;
+        proxy_read_timeout 120s;
+    }
+}

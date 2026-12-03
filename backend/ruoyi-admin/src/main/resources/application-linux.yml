@@ -1,0 +1,100 @@
+# Independent single-instance Linux profile. Never include the upstream prod/dev profile.
+spring:
+  config:
+    import: "configtree:/run/secrets/,configtree:/run/kgf-provider/"
+  boot:
+    admin:
+      client:
+        enabled: false
+        username: kgf-health
+        password: ${KGF_HEALTH_PASSWORD}
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    dynamic:
+      p6spy: false
+      primary: master
+      strict: true
+      datasource:
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://mysql:3306/kegongfang?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=${KGF_TIME_ZONE:UTC}&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+          username: kgf
+          password: ${KGF_DB_PASSWORD}
+      hikari:
+        maxPoolSize: 5
+        minIdle: 1
+        connectionTimeout: 30000
+        validationTimeout: 5000
+        idleTimeout: 600000
+        maxLifetime: 1800000
+  data:
+    redis:
+      host: redis
+      port: 6379
+      database: 0
+      password: ${KGF_REDIS_PASSWORD}
+      timeout: 5s
+      ssl.enabled: false
+  servlet:
+    multipart:
+      location: /ruoyi/server/temp
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 4
+        queue-capacity: 16
+
+server:
+  port: 8090
+  undertow:
+    threads: {io: 2, worker: 32}
+redisson:
+  keyPrefix: "kgf:linux:"
+  threads: 2
+  nettyThreads: 4
+  singleServerConfig:
+    clientName: kegongfang-linux
+    connectionMinimumIdleSize: 2
+    connectionPoolSize: 8
+    subscriptionConnectionMinimumIdleSize: 1
+    subscriptionConnectionPoolSize: 4
+    idleConnectionTimeout: 10000
+    timeout: 3000
+snail-job:
+  enabled: false
+security:
+  excludes:
+    - /*.html
+    - /**/*.html
+    - /**/*.css
+    - /**/*.js
+    - /favicon.ico
+    - /error
+    - /kgf/public/**
+    # Only skips session auth; existing SaServletFilter still enforces HTTP Basic.
+    - /actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+kgf:
+  pipeline:
+    core-threads: 1
+    max-threads: 1
+    queue-capacity: 4
+  voice-clone:
+    max-concurrent: 1
+  qa:
+    max-sessions: 20
+    max-concurrent: 1

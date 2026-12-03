@@ -1,0 +1,12 @@
+.git
+.gitignore
+node_modules
+dist
+coverage
+.cache
+.vite
+.env
+.env.*
+!.env.docker.example
+*.log
+*.local

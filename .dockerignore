@@ -1,0 +1,14 @@
+# Backend image context: a built jar and audited startup scripts only.
+**
+!backend/
+!backend/ruoyi-admin/
+!backend/ruoyi-admin/Dockerfile
+!backend/ruoyi-admin/target/
+!backend/ruoyi-admin/target/ruoyi-admin.jar
+!deploy/
+!deploy/prod/
+!deploy/prod/bin/
+!deploy/prod/bin/backend-start.sh
+!deploy/prod/bin/heavy.sh
+!deploy/prod/bin/health.sh
+!deploy/prod/bin/media-tool.sh

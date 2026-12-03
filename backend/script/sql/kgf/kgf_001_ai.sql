@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS kgf_prompt_template (
+  id           BIGINT       NOT NULL COMMENT '主键',
+  tpl_key      VARCHAR(64)  NOT NULL COMMENT '模板键',
+  tpl_version  INT          NOT NULL COMMENT '模板版本',
+  content      MEDIUMTEXT   NOT NULL COMMENT '模板内容，变量写法 ${name}',
+  active       CHAR(1)      NOT NULL DEFAULT '1' COMMENT '1 启用 / 0 停用',
+  remark       VARCHAR(255) NULL COMMENT '备注',
+  create_dept  BIGINT       NULL,
+  create_by    BIGINT       NULL,
+  create_time  DATETIME     NULL,
+  update_by    BIGINT       NULL,
+  update_time  DATETIME     NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_tpl_key_version (tpl_key, tpl_version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='课工坊-提示词模板（平台级，不分租户）';
+
+CREATE TABLE IF NOT EXISTS kgf_ai_run (
+  id           BIGINT        NOT NULL COMMENT '主键',
+  tenant_id    VARCHAR(20)   NOT NULL DEFAULT '000000' COMMENT '租户编号',
+  scene        VARCHAR(64)   NOT NULL COMMENT '场景，如 course.generate',
+  tpl_key      VARCHAR(64)   NULL COMMENT '提示词模板键',
+  tpl_version  INT           NULL COMMENT '提示词模板版本',
+  model        VARCHAR(64)   NOT NULL COMMENT '模型名',
+  input_chars  INT           NOT NULL DEFAULT 0 COMMENT '输入字数',
+  output_ref   VARCHAR(500)  NULL COMMENT '输出摘要或文件引用',
+  latency_ms   BIGINT        NOT NULL DEFAULT 0 COMMENT '耗时（毫秒）',
+  tokens_in    INT           NULL COMMENT '输入 token',
+  tokens_out   INT           NULL COMMENT '输出 token',
+  cost_est     DECIMAL(12,4) NULL COMMENT '估算费用（元）',
+  status       VARCHAR(16)   NOT NULL COMMENT 'SUCCESS / FAILED',
+  error_msg    VARCHAR(1000) NULL COMMENT '错误信息',
+  create_dept  BIGINT        NULL,
+  create_by    BIGINT        NULL,
+  create_time  DATETIME      NULL,
+  update_by    BIGINT        NULL,
+  update_time  DATETIME      NULL,
+  PRIMARY KEY (id),
+  KEY idx_run_tenant_scene (tenant_id, scene),
+  KEY idx_run_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='课工坊-AI 运行记录';
